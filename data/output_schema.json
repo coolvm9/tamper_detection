@@ -1,0 +1,96 @@
+{
+  "description": "Output schema for annotation detection - defines the expected JSON structure",
+  "schema": {
+    "annotations": [
+      {
+        "annotation_id": "string (e.g., 'anno_001')",
+        "type": "string - one of: handwritten_text | strikethrough | circle | checkmark | underline | highlight",
+        "confidence": "float between 0.0 and 1.0",
+        "location": {
+          "page": "integer (page number, 1-indexed)",
+          "bounding_box": {
+            "x": "float (pixels from left)",
+            "y": "float (pixels from top)",
+            "width": "float (width in pixels)",
+            "height": "float (height in pixels)"
+          }
+        },
+        "content": {
+          "text": "string or null (extracted text if applicable)",
+          "associated_printed_text": "string or null (the printed text this annotation relates to)"
+        },
+        "reasoning": "string (step-by-step explanation of why this was classified as an annotation)"
+      }
+    ]
+  },
+  "example": {
+    "annotations": [
+      {
+        "annotation_id": "anno_001",
+        "type": "handwritten_text",
+        "confidence": 0.88,
+        "location": {
+          "page": 1,
+          "bounding_box": {
+            "x": 520,
+            "y": 200,
+            "width": 120,
+            "height": 35
+          }
+        },
+        "content": {
+          "text": "Approved",
+          "associated_printed_text": null
+        },
+        "reasoning": "Low OCR confidence (0.42) indicates non-printed text. Located in right margin outside standard text blocks. Visual analysis shows cursive handwriting with irregular character spacing. Blue ink color distinct from printed content."
+      },
+      {
+        "annotation_id": "anno_002",
+        "type": "strikethrough",
+        "confidence": 0.92,
+        "location": {
+          "page": 1,
+          "bounding_box": {
+            "x": 245,
+            "y": 180,
+            "width": 85,
+            "height": 18
+          }
+        },
+        "content": {
+          "text": null,
+          "associated_printed_text": "$5,000"
+        },
+        "reasoning": "Red pen stroke crosses printed dollar amount with uniform thickness. Color differs from printed text. No OCR text detected for the line itself, confirming it's an overlay marking."
+      },
+      {
+        "annotation_id": "anno_003",
+        "type": "circle",
+        "confidence": 0.90,
+        "location": {
+          "page": 1,
+          "bounding_box": {
+            "x": 180,
+            "y": 420,
+            "width": 250,
+            "height": 45
+          }
+        },
+        "content": {
+          "text": null,
+          "associated_printed_text": "Net Amount: $12,500.00"
+        },
+        "reasoning": "Elliptical red stroke encompasses printed text. No OCR text detected for circle itself. Uniform red color and pen-style stroke thickness. Bounding box encompasses entire highlighted amount."
+      }
+    ]
+  },
+  "validation_rules": {
+    "annotation_id": "Must be unique within the document",
+    "type": "Must be one of the defined types",
+    "confidence": "Must be between 0.0 and 1.0",
+    "bounding_box": "All coordinates must be non-negative numbers",
+    "text": "Can be null if annotation has no text (e.g., strikethrough, circle)",
+    "associated_printed_text": "Can be null if annotation is standalone (e.g., handwritten note in margin)",
+    "reasoning": "Must explain the step-by-step analysis from the Chain of Thought process"
+  }
+}
